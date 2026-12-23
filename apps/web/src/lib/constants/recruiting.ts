@@ -128,6 +128,18 @@ export const RECRUITMENT_SCHEDULE = {
   },
 };
 
+// 다음 기수(11기) 모집 예정 일정. 비모집 기간 안내 문구와 지원 절차 원에 보여 준다.
+// 모집 기간 판정·지원서 열림·배너는 여전히 RECRUITMENT_SCHEDULE을 따른다.
+export const NEXT_RECRUITMENT_PREVIEW = {
+  summary: "12월 30일 ~ 1월 3일",
+  steps: [
+    { label: "서류 접수", short: "12.30~1.3", full: "2026년 12월 30일 (수) ~ 2027년 1월 3일 (일)" },
+    { label: "서류 합격자 발표", short: "1.6", full: "2027년 1월 6일 (수)" },
+    { label: "면접", short: "1.8~1.9", full: "2027년 1월 8일 (금) ~ 1월 9일 (토)", note: "가능한 시간대 선택" },
+    { label: "최종 합격자 발표", short: "1.11", full: "2027년 1월 11일 (월)" },
+  ],
+};
+
 // 상단 모집 배너. 카운트다운 기준은 RECRUITMENT_SCHEDULE.application.deadlineISO(서류 마감).
 // showFromISO: 배너를 띄우기 시작하는 시점. 서류 모집 시작일에 맞춘다.
 // (10기 모집 시작일은 2026년 6월 29일. 다음 기수에는 그 기수 모집 시작일로 갱신한다.)
