@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { useScrollAnimation } from "@/hooks/use-scroll-animation";
 import { getStepStatus, type ProcessStep } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
-import { RECRUITMENT_INFO, RECRUITMENT_SCHEDULE, APPLICATION_FORM_CONFIG, SECTION_STYLES, SCROLL_ANIMATION_CONFIG, KHUDA_GENERATION, NEXT_RECRUITMENT_PREVIEW } from "@/lib/constants";
+import { RECRUITMENT_INFO, RECRUITMENT_SCHEDULE, APPLICATION_FORM_CONFIG, SECTION_STYLES, SCROLL_ANIMATION_CONFIG, KHUDA_GENERATION, NEXT_RECRUITMENT_MONTH } from "@/lib/constants";
 import SectionHeader from "@/components/shared/SectionHeader";
 
 // 프로세스 스텝 배열 (상수)
@@ -217,12 +217,10 @@ const RecruitmentProcess = () => {
 
   // 면접 종료가 아니라 최종 발표 시각 기준이다. (면접 다음 날 최종 발표가 아직 남아 있을 수 있다)
   const isPastCycle = Date.now() > new Date(RECRUITMENT_SCHEDULE.final.endISO).getTime();
-  // 지난 기수 일정이 끝났으면 다음 기수 예정 일정(NEXT_RECRUITMENT_PREVIEW)을 보여 준다.
+  // 지난 기수 일정이 끝났으면 날짜 대신 "1월 중 / 일정 추후 공지"를 보여 준다.
+  // 구체적인 날짜는 다음 회장단이 정해 RECRUITMENT_SCHEDULE에 넣으면 자동으로 다시 표시된다.
   const displaySteps: ProcessStep[] = isPastCycle
-    ? PROCESS_STEPS.map((step, i) => {
-        const next = NEXT_RECRUITMENT_PREVIEW.steps[i];
-        return next ? { ...step, date: next.short, fullDate: next.full } : step;
-      })
+    ? PROCESS_STEPS.map((step) => ({ ...step, date: `${NEXT_RECRUITMENT_MONTH} 중`, fullDate: "일정 추후 공지" }))
     : PROCESS_STEPS;
 
   const circleStyle = {
@@ -243,7 +241,7 @@ const RecruitmentProcess = () => {
       {/* 모집이 끝난 뒤에도 지난 기수 날짜가 현재 일정처럼 보였다. 다음 모집 시기만 안내한다. */}
       {isPastCycle && (
         <p className="-mt-4 sm:-mt-8 mb-8 sm:mb-12 text-center text-xs sm:text-sm text-muted-foreground px-4">
-          {KHUDA_GENERATION}기 모집은 {NEXT_RECRUITMENT_PREVIEW.summary}에 진행됩니다.
+          {KHUDA_GENERATION}기 모집은 {NEXT_RECRUITMENT_MONTH} 중 진행됩니다. 구체적인 일정은 확정되는 대로 공지합니다.
         </p>
       )}
 

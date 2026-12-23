@@ -9,7 +9,7 @@ import {
   IMAGE_PATHS,
   SCROLL_ANIMATION_CONFIG,
   KHUDA_GENERATION,
-  NEXT_RECRUITMENT_PREVIEW,
+  NEXT_RECRUITMENT_MONTH,
   SOCIAL_LINKS,
   EXTERNAL_LINK_PROPS,
 } from "@/lib/constants";
@@ -36,6 +36,10 @@ const ApplicationCTA = () => {
 
     return today >= normalizedStartDate && today <= normalizedEndDate;
   }, []);
+
+  // 모집 시작 전에는 확정된 일정을 안내하고, 서류 마감 뒤에는 다음 모집 시기만 안내한다.
+  // (서류 마감 후 KHUDA_GENERATION을 다음 기수로 올리면 "○월 중에 시작해요" 문구가 다음 기수 기준으로 바뀐다.)
+  const isBeforeApplication = Date.now() < new Date(RECRUITMENT_SCHEDULE.application.startISO).getTime();
 
   return (
     <section
@@ -100,19 +104,10 @@ const ApplicationCTA = () => {
               지금은 모집 기간이 아니에요
             </h2>
             <p className="mt-6 text-sm sm:text-lg md:text-xl leading-relaxed text-muted-foreground">
-              {KHUDA_GENERATION}기 모집은 {NEXT_RECRUITMENT_PREVIEW.summary}에 진행돼요!
+              {isBeforeApplication
+                ? `${KHUDA_GENERATION}기 모집은 ${RECRUITMENT_SCHEDULE.application.announce}에 진행돼요!`
+                : `${KHUDA_GENERATION}기 모집은 ${NEXT_RECRUITMENT_MONTH} 중에 시작해요. 구체적인 일정은 정해지는 대로 알려 드릴게요!`}
             </p>
-            <dl className="mt-6 w-full max-w-md space-y-2 rounded-2xl border border-foreground/10 px-5 py-4 text-left text-sm sm:text-base">
-              {NEXT_RECRUITMENT_PREVIEW.steps.map((step) => (
-                <div key={step.label} className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                  <dt className="font-semibold text-foreground">{step.label}</dt>
-                  <dd className="text-muted-foreground break-keep sm:text-right">
-                    {step.full}
-                    {"note" in step && step.note ? ` · ${step.note}` : ""}
-                  </dd>
-                </div>
-              ))}
-            </dl>
             {/* 비모집 기간에 온 지원 희망자가 다음 공고를 놓치지 않도록 공지 채널을 안내한다 */}
             <a
               href={SOCIAL_LINKS.instagram}
