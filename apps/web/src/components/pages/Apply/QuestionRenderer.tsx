@@ -11,6 +11,7 @@ import { QuestionCard } from "@/components/pages/Apply/QuestionCard";
 import { QuestionField } from "@/components/pages/Apply/QuestionField";
 import { TextInputField } from "@/components/pages/Apply/TextInputField";
 import { getQuestionNumber } from "@/lib/questionUtils";
+import { FIELD_TYPE, QUESTION_KEY, hasKey, type QuestionKey } from "@/lib/questionKeys";
 
 interface QuestionRendererProps {
   question: Question;
@@ -25,7 +26,8 @@ interface QuestionRendererProps {
   onDateToggle: (dateValue: string) => void;
   onTimeToggle: (date: string, time: string) => void;
   findInterviewQuestion: (isDate: boolean) => Question | undefined;
-  findQuestionByKeywords: (keywords: string[]) => Question | undefined;
+  findQuestionByKey: (key: QuestionKey) => Question | undefined;
+  findPrivacyQuestion: () => Question | undefined;
   isApplicationType: (type: "yb" | "ob") => boolean;
   getAnswer: (questionId: number | null) => string;
 }
@@ -43,19 +45,15 @@ export const QuestionRenderer = ({
   onDateToggle,
   onTimeToggle,
   findInterviewQuestion,
-  findQuestionByKeywords,
+  findQuestionByKey,
+  findPrivacyQuestion,
   isApplicationType,
   getAnswer,
 }: QuestionRendererProps) => {
-  const findQuestionId = (keywords: string[]): number | null => {
-    const foundQuestion = findQuestionByKeywords(keywords);
-    return foundQuestion ? foundQuestion.id : null;
-  };
-  
-  const studyIntentionQuestionId = isApplicationType("ob") ? findQuestionId(["스터디 개설"]) : null;
+  const studyIntentionQuestionId = isApplicationType("ob") ? findQuestionByKey(QUESTION_KEY.STUDY_INTENT)?.id ?? null : null;
   const studyIntentionValue = studyIntentionQuestionId ? getAnswer(studyIntentionQuestionId) : "";
   const isStudyDisabled = isApplicationType("ob") && studyIntentionValue === "no" && 
-                          question.question.includes("스터디") && question.question.includes("세부");
+                          hasKey(question, QUESTION_KEY.STUDY_DETAIL);
   
   // 면접 날짜 질문 - InterviewDateSelector 컴포넌트 사용
   const interviewDatesQuestion = findInterviewQuestion(true);
@@ -80,7 +78,7 @@ export const QuestionRenderer = ({
     return null;
   }
 
-  if (findQuestionByKeywords(["개인정보", "동의"])?.id === question.id) {
+  if (findPrivacyQuestion()?.id === question.id) {
     return null;
   }
 
@@ -96,7 +94,7 @@ export const QuestionRenderer = ({
     );
   }
 
-  if (question.question.includes("파이썬") || question.question.includes("Python")) {
+  if (question.field_type === FIELD_TYPE.PYTHON) {
     return (
       <PythonLevelSelector
         question={question}
@@ -138,12 +136,12 @@ export const QuestionRenderer = ({
   }
 
   // 스터디 개설 세부(개설하고 싶은 스터디)는 StudyCreationSelector 카드 안에서 함께 처리하므로 단독 렌더 숨김
-  if (question.question.includes("개설하고 싶은")) {
+  if (hasKey(question, QUESTION_KEY.STUDY_DETAIL)) {
     return null;
   }
 
-  if (question.question.includes("스터디 개설") && isApplicationType("ob")) {
-    const detailQuestion = findQuestionByKeywords(["개설하고 싶은"]);
+  if (hasKey(question, QUESTION_KEY.STUDY_INTENT) && isApplicationType("ob")) {
+    const detailQuestion = findQuestionByKey(QUESTION_KEY.STUDY_DETAIL);
     return (
       <StudyCreationSelector
         question={question}
@@ -156,7 +154,7 @@ export const QuestionRenderer = ({
     );
   }
 
-  if ((question.question.includes("트랙") || question.question.includes("심화 트랙")) && (isApplicationType("ob") || isApplicationType("yb"))) {
+  if (hasKey(question, QUESTION_KEY.TRACK) && (isApplicationType("ob") || isApplicationType("yb"))) {
     return (
       <TrackSelector
         question={question}

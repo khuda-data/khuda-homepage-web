@@ -25,7 +25,8 @@ const PYTHON_LEVELS: Record<string, string> = {
   "5": "프로젝트 수행",
 };
 
-const has = (a: AnswerItem, kw: string) => a.question.includes(kw);
+// 문항은 서버가 붙여 주는 역할(key)로 찾는다. 문구를 고쳐도 영향이 없다.
+const byKey = (key: string) => (a: AnswerItem) => a.key === key;
 const isEssay = (a: AnswerItem) => a.fieldType === "textarea";
 const isInterview = (a: AnswerItem) => a.fieldType === INTERVIEW_DATE || a.fieldType === INTERVIEW_TIME;
 
@@ -133,10 +134,10 @@ export const ApplicationDetailPage = () => {
   const answers = application?.answers ?? [];
 
   const visible = useMemo(() => answers.filter((a) => !HIDDEN_FIELD_TYPES.has(a.fieldType)), [answers]);
-  const headerName = useMemo(() => answers.find((a) => has(a, "이름")), [answers]);
-  const headerPhone = useMemo(() => answers.find((a) => has(a, "연락처")), [answers]);
-  const headerEmail = useMemo(() => answers.find((a) => has(a, "이메일")), [answers]);
-  const headerTrack = useMemo(() => answers.find((a) => has(a, "트랙")), [answers]);
+  const headerName = useMemo(() => answers.find(byKey("name")), [answers]);
+  const headerPhone = useMemo(() => answers.find(byKey("phone")), [answers]);
+  const headerEmail = useMemo(() => answers.find(byKey("email")), [answers]);
+  const headerTrack = useMemo(() => answers.find(byKey("track")), [answers]);
   const headerIds = useMemo(
     () => new Set([headerName?.questionId, headerPhone?.questionId, headerEmail?.questionId, headerTrack?.questionId]),
     [headerName, headerPhone, headerEmail, headerTrack]
