@@ -27,10 +27,13 @@ const breadcrumbJsonLd = {
 
 export default function Page() {
   // 모집 기간(시작 ~ 마감) 밖이면 404 처리한다.
+  // 로컬 점검용: `next dev`에서 APPLY_PREVIEW=true로 띄우면 기간과 상관없이 연다.
+  // 배포(빌드) 환경은 NODE_ENV가 production이라 이 값을 넣어도 열리지 않는다.
+  const isLocalPreview = process.env.NODE_ENV !== "production" && process.env.APPLY_PREVIEW === "true";
   const now = Date.now();
   const start = new Date(RECRUITMENT_SCHEDULE.application.startISO).getTime();
   const end = new Date(RECRUITMENT_SCHEDULE.application.deadlineISO).getTime();
-  if (now < start || now > end) {
+  if (!isLocalPreview && (now < start || now > end)) {
     notFound();
   }
 
