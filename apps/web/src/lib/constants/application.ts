@@ -167,11 +167,11 @@ export const APPLICATION_FORM_CONFIG = {
   applicationTypes: {
     yb: {
       label: (generation: string) => `${generation} YB`,
-      description: "머신러닝과 딥러닝 공부를 시작하시거나, 발전해 나가고 싶은 학우",
+      description: "데이터 분석·AI를 처음 시작하거나, 한 단계 더 성장하고 싶은 학우",
     },
     ob: {
       label: (generation: string) => `${generation} OB`,
-      description: "KHUDA 활동을 수료하고 계속 참여하고자 하는 기존 부원",
+      description: `KHUDA 활동을 수료하고, ${KHUDA_GENERATION}기에서도 함께 활동하고 싶은 기존 부원`,
     },
   },
 
