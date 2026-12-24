@@ -88,7 +88,6 @@ export const APPLICATION_FORM_CONFIG = {
       description: "본인은 위 개인정보의 수집·이용에 대한 동의를 거부할 권리가 있으며, 동의를 거부할 경우 신규 회원 모집 명단에서 제외될 수 있다는 사실을 인지한 상태에서 작성한 것임을 확인합니다.",
     },
     agreeText: "상기 내용에 동의합니다.",
-    disagreeText: "상기 내용에 동의하지 않습니다.",
   },
 
   submissionSuccess: {

@@ -67,27 +67,6 @@ export const PrivacyConsentCard = ({
               <span>{APPLICATION_FORM_CONFIG.privacyConsent.agreeText}</span>
             </div>
           </div>
-          <div 
-            className={getCheckboxContainerClass(answer === "disagree")}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onAnswerChange(question.id, answer === "disagree" ? "" : "disagree");
-            }}
-          >
-            <div className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors duration-200 flex-shrink-0 ${
-              answer === "disagree"
-                ? "border-[#3182F6] bg-[#3182F6]"
-                : "border-[#D1D6DB] bg-white"
-            }`}>
-              {answer === "disagree" && (
-                <Circle className="h-2 w-2 fill-current text-white" />
-              )}
-            </div>
-            <div className="cursor-pointer font-medium flex-1 flex items-center gap-2 text-[#191F28]">
-              <span>{APPLICATION_FORM_CONFIG.privacyConsent.disagreeText}</span>
-            </div>
-          </div>
         </div>
       </CardContent>
     </Card>
