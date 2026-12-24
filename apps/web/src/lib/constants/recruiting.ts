@@ -60,9 +60,9 @@ export const RECRUITMENT_INFO = {
       description: "데이터 및 AI 분야에\n관심이 많은 분",
     },
     {
-      // 정기 세션 요일은 기수마다 달라진다. 다음 회장단이 요일을 정하면 "방학 중 매주 O요일 대면"으로 바꾼다. (10기는 수요일)
+      // 정기 세션 요일은 기수마다 달라진다. 기수가 바뀌면 요일을 확인해 고친다. (10기·11기는 수요일)
       icon: "CalendarCheck",
-      description: "방학 중 주 1회 대면 및\n학기 중 주 1회 세션 정기 참여 가능한 분",
+      description: "방학 중 매주 수요일 대면 및\n학기 중 주 1회 세션 정기 참여 가능한 분",
     },
     {
       icon: "Flame",
@@ -90,51 +90,52 @@ export const RECRUITMENT_INFO = {
 
 export const RECRUITMENT_SCHEDULE = {
   application: {
-    start: "2026년 6월 29일 (월)",
-    end: "2026년 7월 5일 (일)",
-    deadline: "2026년 7월 5일 23:59",
-    startISO: "2026-06-29T00:00:00+09:00",
-    deadlineISO: "2026-07-05T23:59:59+09:00",
-    short: "6.29~7.5",
-    compact: "6.29 (월) ~ 7.5 (일)",
-    full: "2026년 6월 29일 (월) ~ 7월 5일 (일) 23:59",
+    start: "2026년 12월 30일 (수)",
+    end: "2027년 1월 3일 (일)",
+    deadline: "2027년 1월 3일 23:59",
+    startISO: "2026-12-30T00:00:00+09:00",
+    deadlineISO: "2027-01-03T23:59:59+09:00",
+    short: "12.30~1.3",
+    compact: "12.30 (수) ~ 1.3 (일)",
+    // 비모집 기간 안내 문구에 쓰는 형식: "11기 모집은 12월 30일(수) ~ 1월 3일(일)에 진행돼요!"
+    announce: "12월 30일(수) ~ 1월 3일(일)",
+    full: "2026년 12월 30일 (수) ~ 2027년 1월 3일 (일) 23:59",
     dateRange: (start: string, end: string) => `${start} ~ ${end}`,
     deadlineWithLabel: (label: string, deadline: string) => `${label} ${deadline}`,
   },
   announcement: {
-    date: "2026년 7월 7일 (화)",
-    short: "7.7",
-    full: "2026년 7월 7일 (화) 이후 개별 안내",
+    date: "2027년 1월 6일 (수)",
+    short: "1.6",
+    full: "2027년 1월 6일 (수) 이후 개별 안내",
   },
   interview: {
-    start: "2026년 7월 8일 (수)",
-    end: "2026년 7월 9일 (목)",
-    endISO: "2026-07-09T23:59:59+09:00",
+    start: "2027년 1월 8일 (금)",
+    end: "2027년 1월 9일 (토)",
+    endISO: "2027-01-09T23:59:59+09:00",
     method: "온라인 비대면",
-    short: "7.8~7.9",
-    full: "2026년 7월 8일 (수) ~ 7월 9일 (목) 온라인 비대면",
+    short: "1.8~1.9",
+    full: "2027년 1월 8일 (금) ~ 1월 9일 (토) 온라인 비대면",
     dates: [
-      { value: "7월 8일 (수)", label: "7월 8일", subLabel: "수요일" },
-      { value: "7월 9일 (목)", label: "7월 9일", subLabel: "목요일" },
+      { value: "1월 8일 (금)", label: "1월 8일", subLabel: "금요일" },
+      { value: "1월 9일 (토)", label: "1월 9일", subLabel: "토요일" },
     ],
   },
   final: {
-    date: "2026년 7월 10일 (금) 이후 개별 안내",
-    short: "7.10",
-    full: "2026년 7월 10일 (금) 이후 개별 안내",
+    date: "2027년 1월 11일 (월) 이후 개별 안내",
+    short: "1.11",
+    full: "2027년 1월 11일 (월) 이후 개별 안내",
     // 최종 발표까지 끝난 시각. 이 시각이 지나면 모집 페이지가 지난 일정 대신 다음 모집 안내를 보여 준다.
-    endISO: "2026-07-10T23:59:59+09:00",
-    ot: "최종 합격자 대상으로 7월 13일에 오리엔테이션을 진행하며, YB 세션은 7월 15일에 시작합니다.",
+    endISO: "2027-01-11T23:59:59+09:00",
   },
 };
 
 // 상단 모집 배너. 카운트다운 기준은 RECRUITMENT_SCHEDULE.application.deadlineISO(서류 마감).
 // showFromISO: 배너를 띄우기 시작하는 시점. 서류 모집 시작일에 맞춘다.
-// (10기 모집 시작일은 2026년 6월 29일. 다음 기수에는 그 기수 모집 시작일로 갱신한다.)
+// (11기 모집 시작일은 2026년 12월 30일. 다음 기수에는 그 기수 모집 시작일로 갱신한다.)
 export const RECRUITMENT_BANNER = {
-  message: "KHUDA 10기 모집중 🔥",
+  message: `KHUDA ${KHUDA_GENERATION}기 모집중 🔥`,
   ctaLabel: "지원하러 가기",
-  showFromISO: "2026-06-29T00:00:00+09:00",
+  showFromISO: "2026-12-30T00:00:00+09:00",
 };
 
 export const RECRUITMENT_STYLES = {

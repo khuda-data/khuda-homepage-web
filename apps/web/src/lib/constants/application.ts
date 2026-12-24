@@ -1,3 +1,5 @@
+import { KHUDA_GENERATION } from "./recruiting";
+
 export interface TimeUnitConfig {
   key: "days" | "hours" | "minutes";
   label: string;
@@ -151,7 +153,7 @@ export const APPLICATION_FORM_CONFIG = {
     description: "OB 지원자는 면접 없이 서류만 심사됩니다.",
   },
 
-  pageTitle: "함께 성장할 KHUDA 10기 부원을 모집합니다 🏃",
+  pageTitle: `함께 성장할 KHUDA ${KHUDA_GENERATION}기 부원을 모집합니다 🏃`,
   pageDescription: "아래 항목을 작성한 뒤 지원서를 제출해 주세요.",
 
   sections: {
@@ -176,10 +178,10 @@ export const APPLICATION_FORM_CONFIG = {
 
   ybCompletionRequirements: {
     title: "YB 수료 조건 안내",
-    intro: "KHUDA 10기 YB 부원분들의 원활한 활동 이행과 학술적 성취를 위해 아래와 같이 수료 조건을 공지합니다. YB 부원께서는 해당 사항을 반드시 숙지하시어 활동에 참고하시기 바랍니다.",
+    intro: `KHUDA ${KHUDA_GENERATION}기 YB 부원분들의 원활한 활동 이행과 학술적 성취를 위해 아래와 같이 수료 조건을 공지합니다. YB 부원께서는 해당 사항을 반드시 숙지하시어 활동에 참고하시기 바랍니다.`,
     requirements: [
       {
-        // 기초 세션 요일은 기수마다 달라질 수 있으니 모집 공지에 맞춰 수정한다. 10기는 수요일.
+        // 기초 세션 요일은 기수마다 달라질 수 있으니 모집 공지에 맞춰 수정한다. 10기·11기는 수요일.
         title: "1. 기초 세션 이수",
         description: "방학 중 매주 수요일 진행되는 기초 세션에 참석합니다. (무단 결석·지각 시 회칙에 따라 경고가 부과됩니다)",
       },
@@ -192,7 +194,11 @@ export const APPLICATION_FORM_CONFIG = {
         description: "학기 중 진행되는 심화 세션에 참석합니다. (무단 결석·지각 시 회칙에 따라 경고가 부과됩니다)",
       },
       {
-        title: "4. 정기 학술제 참가",
+        title: "4. 데이터톤 참가",
+        description: "3월 중 진행되는 데이터톤에 반드시 참여합니다. (주제와 세부 일정은 추후 공지됩니다)",
+      },
+      {
+        title: "5. 정기 학술제 참가",
         description: "학기 중 진행되는 정기 학술제에 참여하고, 수행한 연구·프로젝트 결과를 발표합니다.",
       },
     ],
@@ -221,11 +227,7 @@ export const APPLICATION_FORM_CONFIG = {
         description: "다양한 분야의 스터디에 참여할 수 있으며, 교재 및 강의비를 일부 지원합니다. YB·OB·운영진이 자유롭게 스터디를 개설하고 참여할 수 있습니다.",
       },
       {
-        title: "3. OB 심화 활동",
-        description: "OB를 대상으로 운영되는 심화 활동입니다. 논문·프로젝트를 팀 단위로 진행하며 KSC·공모전 등 대내외 대회에 출전하고, 졸업생·KHUDA 출신 석박사·교수님 멘토진이 주기적으로 피드백을 제공합니다. (OB 심화 활동 인원은 별도 선발 절차를 거쳐 모집할 예정이며, 방학 기초 세션에 팀장으로 참여하시면 선발에 긍정적으로 반영됩니다)",
-      },
-      {
-        title: "4. 정기 학술제 참여",
+        title: "3. 정기 학술제 참여",
         description: "학기 중 진행되는 정기 학술제에 참여하여 심화 세션에서 수행한 프로젝트 결과를 발표할 수 있습니다. (심화 세션 참여 시 필수)",
       },
     ],
