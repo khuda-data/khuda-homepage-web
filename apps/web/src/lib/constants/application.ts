@@ -1,3 +1,5 @@
+import { KHUDA_GENERATION } from "./recruiting";
+
 export interface TimeUnitConfig {
   key: "days" | "hours" | "minutes";
   label: string;
@@ -151,7 +153,7 @@ export const APPLICATION_FORM_CONFIG = {
     description: "OB 지원자는 면접 없이 서류만 심사됩니다.",
   },
 
-  pageTitle: "함께 성장할 KHUDA 10기 부원을 모집합니다 🏃",
+  pageTitle: `함께 성장할 KHUDA ${KHUDA_GENERATION}기 부원을 모집합니다 🏃`,
   pageDescription: "아래 항목을 작성한 뒤 지원서를 제출해 주세요.",
 
   sections: {
@@ -176,10 +178,10 @@ export const APPLICATION_FORM_CONFIG = {
 
   ybCompletionRequirements: {
     title: "YB 수료 조건 안내",
-    intro: "KHUDA 10기 YB 부원분들의 원활한 활동 이행과 학술적 성취를 위해 아래와 같이 수료 조건을 공지합니다. YB 부원께서는 해당 사항을 반드시 숙지하시어 활동에 참고하시기 바랍니다.",
+    intro: `KHUDA ${KHUDA_GENERATION}기 YB 부원분들의 원활한 활동 이행과 학술적 성취를 위해 아래와 같이 수료 조건을 공지합니다. YB 부원께서는 해당 사항을 반드시 숙지하시어 활동에 참고하시기 바랍니다.`,
     requirements: [
       {
-        // 기초 세션 요일은 기수마다 달라질 수 있으니 모집 공지에 맞춰 수정한다. 10기는 수요일.
+        // 기초 세션 요일은 기수마다 달라질 수 있으니 모집 공지에 맞춰 수정한다. 10기·11기는 수요일.
         title: "1. 기초 세션 이수",
         description: "방학 중 매주 수요일 진행되는 기초 세션에 참석합니다. (무단 결석·지각 시 회칙에 따라 경고가 부과됩니다)",
       },
