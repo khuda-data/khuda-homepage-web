@@ -110,6 +110,7 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 
 const configKey = ["evaluation-config"];
+const myEvaluationsKey = ["my-evaluations"];
 const evaluationsKey = (id: string) => ["evaluations", id];
 const questionsKey = (id: string) => ["interview-questions", id];
 
@@ -124,6 +125,30 @@ export function useEvaluationConfig() {
 
 export function isLocked(config: EvaluationConfig | undefined, stage: Stage): boolean {
   return Boolean(config?.locks.find((l) => l.stage === stage)?.locked);
+}
+
+export interface MyEvaluationStatus {
+  application_id: number;
+  stage: Stage;
+  updated_at?: string;
+}
+
+// 내가 평가를 남긴 지원서와 단계. 지원서 목록의 "내 평가" 열에 쓴다.
+// 반환값: { 지원서 id: 평가를 남긴 단계 집합 }
+export function useMyEvaluations() {
+  return useQuery({
+    queryKey: myEvaluationsKey,
+    queryFn: async () => {
+      const data = await apiGet<{ evaluations: MyEvaluationStatus[] }>("/api/admin/evaluations/mine");
+      const byApplication: Record<string, Set<Stage>> = {};
+      for (const e of data.evaluations) {
+        (byApplication[String(e.application_id)] ??= new Set()).add(e.stage);
+      }
+      return byApplication;
+    },
+    staleTime: 1000 * 30,
+    retry: false,
+  });
 }
 
 export function useApplicationEvaluations(id: string, enabled = true) {
@@ -149,6 +174,7 @@ export function useSaveEvaluation(id: string, stage: Stage) {
     onSuccess: (data) => {
       queryClient.setQueryData(evaluationsKey(id), data);
       queryClient.invalidateQueries({ queryKey: ["rankings"] });
+      queryClient.invalidateQueries({ queryKey: myEvaluationsKey });
     },
   });
 }
