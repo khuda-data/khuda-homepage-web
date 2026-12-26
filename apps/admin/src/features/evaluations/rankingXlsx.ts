@@ -14,7 +14,7 @@ function styleHeader(sheet: ExcelJS.Worksheet) {
   sheet.views = [{ state: "frozen", ySplit: 1 }];
 }
 
-// 종합 순위를 엑셀로 내려받는다. 시트 1: 순위표, 시트 2: 평가자별 점수.
+// 종합 순위를 엑셀로 내려받는다. 시트 1: 순위표, 시트 2: 평가자별 점수와 코멘트.
 export async function exportRankingXlsx(ranking: Ranking, config: EvaluationConfig | undefined, filename: string) {
   const labelOf = (stage: string, key: string) =>
     config?.criteria[stage as keyof EvaluationConfig["criteria"]]?.find((c) => c.key === key)?.label ?? key;
@@ -57,7 +57,6 @@ export async function exportRankingXlsx(ranking: Ranking, config: EvaluationConf
     { header: "항목 점수", key: "scores", width: 40 },
     { header: "합계", key: "total", width: 8 },
     { header: "100점 환산", key: "score", width: 11 },
-    { header: "한줄평", key: "note", width: 30 },
     { header: "코멘트", key: "comment", width: 50 },
   ];
   for (const row of ranking.rows) {
@@ -71,7 +70,6 @@ export async function exportRankingXlsx(ranking: Ranking, config: EvaluationConf
           .join(", "),
         total: e.total,
         score: round1(e.score),
-        note: e.note ?? "",
         comment: e.comment ?? "",
       });
     }

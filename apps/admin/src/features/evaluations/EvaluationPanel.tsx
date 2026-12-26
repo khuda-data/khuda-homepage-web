@@ -140,15 +140,11 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
 
   const criteria = useMemo(() => config?.criteria[stage] ?? [], [config, stage]);
   const maxTotal = config?.max_totals[stage] ?? 0;
-  const noteMax = config?.note_max_len ?? 200;
   const locked = isLocked(config, stage);
-  // 한줄평은 면접 평가에서만 받는다. 서류 평가는 코멘트 하나로 충분하다.
-  const showNote = stage === "interview";
   const mine = data?.mine.find((e) => e.stage === stage);
 
   const [scores, setScores] = useState<Record<string, number | undefined>>({});
   const [comment, setComment] = useState("");
-  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
@@ -157,7 +153,6 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
   useEffect(() => {
     setScores(mine ? { ...mine.scores } : {});
     setComment(mine?.comment ?? "");
-    setNote(mine?.note ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mineVersion, applicationId, stage]);
 
@@ -166,8 +161,7 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
   const dirty =
     !mine ||
     criteria.some((c) => scores[c.key] !== mine.scores[c.key]) ||
-    comment.trim() !== (mine.comment ?? "") ||
-    note.trim() !== (mine.note ?? "");
+    comment.trim() !== (mine.comment ?? "");
 
   const others = (data?.comments ?? []).filter((c) => c.stage === stage);
   const all = (data?.all ?? []).filter((e) => e.stage === stage);
@@ -178,7 +172,8 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
     try {
       const payload: Record<string, number> = {};
       criteria.forEach((c) => (payload[c.key] = scores[c.key] as number));
-      await save.mutateAsync({ scores: payload, comment, note });
+      // 의견은 코멘트 하나로 받는다. 예전에 남긴 한줄평이 있으면 지우지 않고 그대로 둔다.
+      await save.mutateAsync({ scores: payload, comment, note: mine?.note ?? "" });
       setSavedAt(new Date().toISOString());
     } catch (e) {
       setError(e instanceof Error ? e.message : "저장에 실패했습니다.");
@@ -231,29 +226,7 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
           </span>
         </div>
 
-        {showNote && (
         <div className="mt-5">
-          <div className="flex items-baseline justify-between">
-            <label className="text-sm font-semibold text-[#333d4b]" htmlFor={`note-${stage}`}>
-              한줄평
-            </label>
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {note.length} / {noteMax}
-            </span>
-          </div>
-          <Input
-            id={`note-${stage}`}
-            value={note}
-            maxLength={noteMax}
-            disabled={locked}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="특이사항을 한 줄로 남겨 주세요"
-            className="mt-1.5"
-          />
-        </div>
-        )}
-
-        <div className={showNote ? "mt-4" : "mt-5"}>
           <label className="text-sm font-semibold text-[#333d4b]" htmlFor={`comment-${stage}`}>
             코멘트
           </label>
@@ -263,12 +236,11 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
             disabled={locked}
             onChange={(e) => setComment(e.target.value)}
             rows={4}
-            placeholder="평가 근거를 자유롭게 적어 주세요"
+            placeholder={stage === "interview" ? "특이사항과 평가 근거를 적어 주세요" : "평가 근거를 자유롭게 적어 주세요"}
             className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm leading-relaxed outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/30 disabled:opacity-60"
           />
           <SharedHint>
-            {showNote ? "한줄평과 코멘트는" : "코멘트는"} 다른 운영진에게 이름과 함께 보입니다. 점수는 본인과 최종 관리자만
-            봅니다.
+            코멘트는 다른 운영진에게 이름과 함께 보입니다. 점수는 본인과 최종 관리자만 봅니다.
           </SharedHint>
         </div>
 
