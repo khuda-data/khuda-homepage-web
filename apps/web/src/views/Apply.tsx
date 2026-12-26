@@ -17,6 +17,7 @@ import { QuestionRenderer } from "@/components/pages/Apply/QuestionRenderer";
 import { ConfirmSubmitModal } from "@/components/pages/Apply/ConfirmSubmitModal";
 import { useApplicationQuestions } from "@/hooks/useApplicationQuestions";
 import { useApplicationForm } from "@/hooks/useApplicationForm";
+import { QUESTION_KEY } from "@/lib/questionKeys";
 import { trackApplicationStart } from "@/utils/analytics";
 
 // 질문 로딩 중 스켈레톤 카드
@@ -71,6 +72,8 @@ const Apply = () => {
     isFormValid,
     saveDraft,
   } = useApplicationForm(questions);
+  // 제출 확인 창에서 접수 확인 메일을 받을 주소를 보여 준다.
+  const applicantEmail = getAnswer(findQuestionByKey(QUESTION_KEY.EMAIL)?.id ?? null).trim();
 
   // 지원 페이지 진입 시 모집 퍼널 '지원 시작' 이벤트 1회 전송
   useEffect(() => {
@@ -229,6 +232,8 @@ const Apply = () => {
         onCancel={closeConfirmModal}
         onConfirm={confirmSubmit}
         isSubmitting={isSubmitting}
+        email={applicantEmail}
+        isYb={isApplicationType("yb")}
       />
     </div>
   );

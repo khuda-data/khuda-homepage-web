@@ -26,10 +26,13 @@ import { formatDateTime } from "@/lib/format";
 import { useApplications } from "./api";
 import { exportApplicationsXlsx } from "./xlsx";
 import { ApplicationTypeBadge } from "./ApplicationTypeBadge";
+import { useEvaluationConfig, useMyEvaluations } from "@/features/evaluations/api";
 
 type TypeFilter = "all" | ApplicationType;
 type TrackFilter = "all" | (typeof APPLICATION_TRACKS)[number];
 type SortKey = "recent" | "oldest" | "name";
+// 내 기준 서류 평가 여부로 거른다.
+type MyEvalFilter = "all" | "pending" | "done";
 
 // 한 페이지에 표시할 지원서 수
 const PAGE_SIZE = 10;
@@ -37,14 +40,31 @@ const PAGE_SIZE = 10;
 // 스와이프 인식 최소 이동 거리(px)
 const SWIPE_THRESHOLD = 50;
 
+const StatusChip = ({ done, label }: { done: boolean; label: string }) => (
+  <span
+    className={cn(
+      "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold",
+      done ? "bg-[#e8f3ff] text-[#1b64da]" : "bg-muted text-muted-foreground"
+    )}
+  >
+    {label}
+  </span>
+);
+
 export const ApplicationsPage = () => {
   const navigate = useNavigate();
   const { data, isLoading, isFetching, refetch } = useApplications();
+  const { data: evalConfig } = useEvaluationConfig();
+  const { data: myEvaluations, refetch: refetchMine } = useMyEvaluations();
+  const evaluatedTypes = evalConfig?.evaluated_applicant_types ?? ["yb"];
+  const isTarget = (app: Application) => evaluatedTypes.includes(app.applicationType);
+  const myStages = (app: Application) => myEvaluations?.[app.id];
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [trackFilter, setTrackFilter] = useState<TrackFilter>("all");
   const [sort, setSort] = useState<SortKey>("recent");
+  const [myEvalFilter, setMyEvalFilter] = useState<MyEvalFilter>("all");
   const [page, setPage] = useState(1);
   const [slideDir, setSlideDir] = useState<"left" | "right">("left");
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
@@ -55,7 +75,7 @@ export const ApplicationsPage = () => {
   // 새로고침 시 변동을 알려준다. 새로 들어온 게 없으면 그대로 안내한다.
   const handleRefresh = async () => {
     const prev = applications.length;
-    const res = await refetch();
+    const [res] = await Promise.all([refetch(), refetchMine()]);
     const next = res.data?.length ?? prev;
     const diff = next - prev;
     setRefreshMsg(diff > 0 ? `지원서 ${diff}건이 새로 들어왔어요` : "새로 들어온 지원서가 없어요");
@@ -72,7 +92,11 @@ export const ApplicationsPage = () => {
         app.phone.replace(/-/g, "").includes(keyword.replace(/-/g, ""));
       const matchesType = typeFilter === "all" || app.applicationType === typeFilter;
       const matchesTrack = trackFilter === "all" || normalizeTrack(app.track) === trackFilter;
-      return matchesKeyword && matchesType && matchesTrack;
+      const docDone = Boolean(myEvaluations?.[app.id]?.has("document"));
+      const matchesMyEval =
+        myEvalFilter === "all" ||
+        (evaluatedTypes.includes(app.applicationType) && (myEvalFilter === "done" ? docDone : !docDone));
+      return matchesKeyword && matchesType && matchesTrack && matchesMyEval;
     });
 
     return [...result].sort((a, b) => {
@@ -80,7 +104,7 @@ export const ApplicationsPage = () => {
       const diff = new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime();
       return sort === "recent" ? -diff : diff;
     });
-  }, [applications, search, typeFilter, trackFilter, sort]);
+  }, [applications, search, typeFilter, trackFilter, sort, myEvalFilter, myEvaluations, evaluatedTypes]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -89,7 +113,7 @@ export const ApplicationsPage = () => {
   // 검색·필터·정렬이 바뀌면 첫 페이지로
   useEffect(() => {
     setPage(1);
-  }, [search, typeFilter, trackFilter, sort]);
+  }, [search, typeFilter, trackFilter, sort, myEvalFilter]);
 
   const goToPage = (next: number) => {
     if (next < 1 || next > totalPages || next === currentPage) return;
@@ -166,6 +190,17 @@ export const ApplicationsPage = () => {
             </SelectContent>
           </Select>
 
+          <Select value={myEvalFilter} onValueChange={(v) => setMyEvalFilter(v as MyEvalFilter)}>
+            <SelectTrigger className="flex-1 sm:w-32 sm:flex-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">내 평가 전체</SelectItem>
+              <SelectItem value="pending">서류 평가 대기</SelectItem>
+              <SelectItem value="done">서류 평가 완료</SelectItem>
+            </SelectContent>
+          </Select>
+
           <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
             <SelectTrigger className="flex-1 sm:w-28 sm:flex-none">
               <SelectValue />
@@ -201,6 +236,7 @@ export const ApplicationsPage = () => {
             <TableRow className="hover:bg-transparent">
               <TableHead>이름</TableHead>
               <TableHead>지원유형</TableHead>
+              <TableHead>내 평가</TableHead>
               <TableHead className="hidden md:table-cell">트랙</TableHead>
               <TableHead className="hidden md:table-cell">연락처</TableHead>
               <TableHead className="hidden lg:table-cell">이메일</TableHead>
@@ -217,7 +253,7 @@ export const ApplicationsPage = () => {
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i} className="hover:bg-transparent">
-                  {Array.from({ length: 6 }).map((__, j) => (
+                  {Array.from({ length: 7 }).map((__, j) => (
                     <TableCell key={j}>
                       <Skeleton className="h-4 w-20" />
                     </TableCell>
@@ -226,7 +262,7 @@ export const ApplicationsPage = () => {
               ))
             ) : filtered.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="py-16 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={7} className="py-16 text-center text-sm text-muted-foreground">
                   조건에 맞는 지원서가 없습니다.
                 </TableCell>
               </TableRow>
@@ -240,6 +276,19 @@ export const ApplicationsPage = () => {
                   <TableCell className="font-medium">{app.name}</TableCell>
                   <TableCell>
                     <ApplicationTypeBadge type={app.applicationType} />
+                  </TableCell>
+                  <TableCell>
+                    {isTarget(app) ? (
+                      <div className="flex flex-wrap gap-1">
+                        <StatusChip
+                          done={Boolean(myStages(app)?.has("document"))}
+                          label={myStages(app)?.has("document") ? "서류 완료" : "서류 대기"}
+                        />
+                        {myStages(app)?.has("interview") && <StatusChip done label="면접 완료" />}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">-</span>
+                    )}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">{normalizeTrack(app.track)}</TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">
