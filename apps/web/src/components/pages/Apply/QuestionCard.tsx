@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RequiredMark } from "@/components/pages/Apply/RequiredMark";
 import type { Question } from "@/lib/api";
+import { QUESTION_KEY, hasKey } from "@/lib/questionKeys";
 
 interface QuestionCardProps {
   question: Question;
@@ -10,10 +11,10 @@ interface QuestionCardProps {
 }
 
 const getCardDescription = (question: Question, applicationType: "yb" | "ob" | "", isStudyDisabled: boolean): string | null => {
-  if (question.question.includes("스터디 개설") && applicationType === "ob") {
+  if (hasKey(question, QUESTION_KEY.STUDY_INTENT) && applicationType === "ob") {
     return "KHUDA는 강의 및 교재비를 일부 지원하고 있습니다. 많은 관심과 참여 부탁드립니다.";
   }
-  if (question.question.includes("트랙") && applicationType === "ob") {
+  if (hasKey(question, QUESTION_KEY.TRACK) && applicationType === "ob") {
     return "심화 트랙 참여를 희망하시는 경우에만 선택해주세요.";
   }
   if (isStudyDisabled) {

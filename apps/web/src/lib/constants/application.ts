@@ -88,7 +88,6 @@ export const APPLICATION_FORM_CONFIG = {
       description: "본인은 위 개인정보의 수집·이용에 대한 동의를 거부할 권리가 있으며, 동의를 거부할 경우 신규 회원 모집 명단에서 제외될 수 있다는 사실을 인지한 상태에서 작성한 것임을 확인합니다.",
     },
     agreeText: "상기 내용에 동의합니다.",
-    disagreeText: "상기 내용에 동의하지 않습니다.",
   },
 
   submissionSuccess: {
@@ -168,11 +167,11 @@ export const APPLICATION_FORM_CONFIG = {
   applicationTypes: {
     yb: {
       label: (generation: string) => `${generation} YB`,
-      description: "머신러닝과 딥러닝 공부를 시작하시거나, 발전해 나가고 싶은 학우",
+      description: "데이터 분석·AI를 처음 시작하거나, 한 단계 더 성장하고 싶은 학우",
     },
     ob: {
       label: (generation: string) => `${generation} OB`,
-      description: "KHUDA 활동을 수료하고 계속 참여하고자 하는 기존 부원",
+      description: `KHUDA 활동을 수료하고, ${KHUDA_GENERATION}기에서도 함께 활동하고 싶은 기존 부원`,
     },
   },
 

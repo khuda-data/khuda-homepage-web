@@ -7,6 +7,7 @@ import {
   APPLICATION_FORM_CONFIG,
 } from "@/lib/constants";
 import { generateInterviewTimes } from "@/utils/interview";
+import { FIELD_TYPE, QUESTION_KEY, findByFieldType, findByKey, hasKey, type QuestionKey } from "@/lib/questionKeys";
 
 export interface FormData {
   applicationType: string;
@@ -23,12 +24,12 @@ const DRAFT_STORAGE_KEY = "khuda-apply-draft";
 // 면접 날짜/시간 문항은 answers가 아니라 interviewDates/interviewTimesByDate로 별도 검증하므로 제외한다.
 const getMissingRequiredQuestions = (questions: Question[], answers: Record<string, string>): Question[] => {
   // 스터디 개설 의향이 "예"면 개설 희망 스터디 세부 입력을 조건부 필수로 본다.
-  const studyIntention = questions.find(q => q.question.includes("스터디 개설"));
+  const studyIntention = findByKey(questions, QUESTION_KEY.STUDY_INTENT);
   const wantsStudy = studyIntention ? answers[studyIntention.id.toString()] === "yes" : false;
 
   return questions.filter(q => {
-    if (q.field_type === "interview_date" || q.field_type === "interview_time") return false;
-    const isStudyDetail = q.question.includes("개설하고 싶은");
+    if (q.field_type === FIELD_TYPE.INTERVIEW_DATE || q.field_type === FIELD_TYPE.INTERVIEW_TIME) return false;
+    const isStudyDetail = hasKey(q, QUESTION_KEY.STUDY_DETAIL);
     const required = q.required || (isStudyDetail && wantsStudy);
     if (!required) return false;
     const answer = answers[q.id.toString()];
@@ -168,19 +169,13 @@ export const useApplicationForm = (questions: Question[]) => {
     });
   }, [formData.applicationType]);
 
-  const findQuestionByKeywords = (keywords: string[]): Question | undefined => {
-    return questions.find(q => keywords.some(keyword => q.question.includes(keyword)));
-  };
+  // 문항은 문구가 아니라 역할(key)이나 문항 종류(field_type)로 찾는다. 문구를 고쳐도 영향이 없다.
+  const findQuestionByKey = (key: QuestionKey): Question | undefined => findByKey(questions, key);
 
-  const findInterviewQuestion = (isDate: boolean): Question | undefined => {
-    return questions.find(q => {
-      const hasInterview = q.question.includes("면접");
-      if (isDate) {
-        return hasInterview && (q.question.includes("날짜") || q.question.includes("일정"));
-      }
-      return hasInterview && q.question.includes("시간");
-    });
-  };
+  const findPrivacyQuestion = (): Question | undefined => findByFieldType(questions, FIELD_TYPE.CONSENT);
+
+  const findInterviewQuestion = (isDate: boolean): Question | undefined =>
+    findByFieldType(questions, isDate ? FIELD_TYPE.INTERVIEW_DATE : FIELD_TYPE.INTERVIEW_TIME);
 
   const isApplicationType = (type: "yb" | "ob") => formData.applicationType === type;
 
@@ -262,7 +257,7 @@ export const useApplicationForm = (questions: Question[]) => {
       return;
     }
 
-    const privacyQuestion = findQuestionByKeywords(["개인정보", "동의"]);
+    const privacyQuestion = findPrivacyQuestion();
     if (privacyQuestion) {
       const privacyAnswer = formData.answers[privacyQuestion.id.toString()];
       if (!privacyAnswer || privacyAnswer === "disagree") {
@@ -369,7 +364,7 @@ export const useApplicationForm = (questions: Question[]) => {
     if (!formData.applicationType) return false;
     if (questions.length === 0) return false;
 
-    const privacyQuestion = findQuestionByKeywords(["개인정보", "동의"]);
+    const privacyQuestion = findPrivacyQuestion();
     if (privacyQuestion) {
       const privacyAnswer = formData.answers[privacyQuestion.id.toString()];
       if (!privacyAnswer || privacyAnswer === "disagree") return false;
@@ -399,7 +394,8 @@ export const useApplicationForm = (questions: Question[]) => {
     handleDateToggle,
     handleTimeToggle,
     handleSubmit,
-    findQuestionByKeywords,
+    findQuestionByKey,
+    findPrivacyQuestion,
     findInterviewQuestion,
     isApplicationType,
     getAnswer,

@@ -48,7 +48,7 @@ export const RECRUITMENT_INFO = {
   totalCapacity: 50,
   trackCapacityText: "트랙별 6~8명",
   totalCapacityText: "총 40명 내외",
-  generation: "10기",
+  generation: `${KHUDA_GENERATION}기`,
   sectionLabel: "Target",
   sectionTitle: "모집 대상",
   sectionSubtitle: (generation: string) => `KHUDA와 함께 성장할 ${generation} 멤버를 모집합니다.`,

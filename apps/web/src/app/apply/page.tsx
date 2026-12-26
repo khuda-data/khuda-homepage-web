@@ -27,10 +27,16 @@ const breadcrumbJsonLd = {
 
 export default function Page() {
   // 모집 기간(시작 ~ 마감) 밖이면 404 처리한다.
+  // 점검용으로 모집 기간과 상관없이 여는 경우는 두 가지뿐이다.
+  // - 로컬: `next dev`에서 APPLY_PREVIEW=true로 띄울 때. 배포 빌드는 NODE_ENV가 production이라 해당하지 않는다.
+  // - Vercel 미리보기 배포(PR마다 생기는 주소). VERCEL_ENV는 Vercel이 넣어 주며, 실제 사이트는 "production"이다.
+  const isLocalPreview =
+    (process.env.NODE_ENV !== "production" && process.env.APPLY_PREVIEW === "true") ||
+    process.env.VERCEL_ENV === "preview";
   const now = Date.now();
   const start = new Date(RECRUITMENT_SCHEDULE.application.startISO).getTime();
   const end = new Date(RECRUITMENT_SCHEDULE.application.deadlineISO).getTime();
-  if (now < start || now > end) {
+  if (!isLocalPreview && (now < start || now > end)) {
     notFound();
   }
 

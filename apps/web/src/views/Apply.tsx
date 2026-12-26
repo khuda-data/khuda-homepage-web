@@ -63,7 +63,8 @@ const Apply = () => {
     handleDateToggle,
     handleTimeToggle,
     handleSubmit,
-    findQuestionByKeywords,
+    findQuestionByKey,
+    findPrivacyQuestion,
     findInterviewQuestion,
     isApplicationType,
     getAnswer,
@@ -99,10 +100,10 @@ const Apply = () => {
     router.replace(`${pathname}${qs}`, { scroll: false });
   }, [formData.applicationType, router, pathname]);
 
-  const privacyQuestion = findQuestionByKeywords(["개인정보", "동의"]);
+  const privacyQuestion = findPrivacyQuestion();
   const privacyAnswer = privacyQuestion ? formData.answers[privacyQuestion.id.toString()] || "" : "";
   const basicInfoQuestions = commonQuestions.filter(
-    (q) => !q.question.includes("개인정보") && !q.question.includes("동의")
+    (q) => q.field_type !== "consent"
   );
 
   const renderQuestion = (question: any) => {
@@ -124,7 +125,8 @@ const Apply = () => {
         onDateToggle={handleDateToggle}
         onTimeToggle={handleTimeToggle}
         findInterviewQuestion={findInterviewQuestion}
-        findQuestionByKeywords={findQuestionByKeywords}
+        findQuestionByKey={findQuestionByKey}
+        findPrivacyQuestion={findPrivacyQuestion}
         isApplicationType={isApplicationType}
         getAnswer={getAnswer}
       />

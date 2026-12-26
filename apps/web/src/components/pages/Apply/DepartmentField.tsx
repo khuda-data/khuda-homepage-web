@@ -1,13 +1,6 @@
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // [인수인계] 경희대학교 학과 목록 (2026 기준, 공식 입학처/단과대학 페이지 확인)
 //   - 단과대학 통폐합·신설로 매년 바뀔 수 있으니 새 기수마다 점검할 것.
@@ -46,32 +39,144 @@ interface DepartmentFieldProps {
   onChange: (value: string) => void;
 }
 
-const itemClass =
-  "rounded-lg px-3 py-2.5 text-sm font-medium cursor-pointer transition-colors duration-150 hover:bg-[#EBF3FF] focus:bg-[#EBF3FF] data-[highlighted]:bg-[#EBF3FF] [&>span:first-child]:hidden";
+const OTHER = "기타";
 
+type Option = { major: string; college: string; campus: string };
+
+const ALL_OPTIONS: Option[] = [
+  ...KHU_DEPARTMENTS.flatMap((g) => g.majors.map((major) => ({ major, college: g.college, campus: g.campus }))),
+  { major: OTHER, college: "", campus: "" },
+];
+
+// 공백·가운뎃점을 무시하고 비교한다. 예: "국제통상금융" → "국제통상·금융투자학부"
+const normalize = (text: string) => text.replace(/[\s·.]/g, "").toLowerCase();
+
+// 학과 이름이나 단과대학 이름으로 검색해서 고르는 입력창.
+// 목록에 있는 값만 저장된다. 입력만 하고 고르지 않으면 원래 값으로 돌아간다.
 export const DepartmentField = ({ value, onChange }: DepartmentFieldProps) => {
+  const [query, setQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const results = useMemo(() => {
+    const q = normalize(query);
+    if (!q) return ALL_OPTIONS;
+    return ALL_OPTIONS.filter((o) => normalize(o.major).includes(q) || normalize(o.college).includes(q));
+  }, [query]);
+
+  const close = () => {
+    setIsOpen(false);
+    setQuery("");
+  };
+
+  // 바깥을 누르면 닫는다.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [isOpen]);
+
+  // 키보드로 고른 항목이 보이도록 스크롤한다.
+  useEffect(() => {
+    if (!isOpen) return;
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [active, isOpen]);
+
+  const choose = (major: string) => {
+    onChange(major);
+    close();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setIsOpen(true);
+      setActive((i) => Math.min(i + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      if (isOpen && results[active]) {
+        e.preventDefault();
+        choose(results[active].major);
+      }
+    } else if (e.key === "Escape") {
+      close();
+    }
+  };
+
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="h-12 min-h-[48px] rounded-xl text-sm sm:text-base bg-[#F2F4F6] border border-transparent text-[#191F28] transition-colors duration-200 focus:bg-white focus:border-[#3182F6] focus:outline-none focus:ring-0 focus:ring-offset-0">
-        <SelectValue placeholder="학과를 선택해주세요" />
-      </SelectTrigger>
-      <SelectContent className="rounded-2xl border border-[#E8EBED] bg-white shadow-xl max-h-[320px] p-1.5" position="popper">
-        {KHU_DEPARTMENTS.map((group, i) => (
-          <SelectGroup key={`${group.campus}-${group.college}`}>
-            {i > 0 && <SelectSeparator className="my-1.5 bg-[#F2F4F6]" />}
-            <SelectLabel className="px-3 py-1.5 text-xs font-semibold text-[#8B95A1]">
-              {group.college} ({group.campus})
-            </SelectLabel>
-            {group.majors.map((major) => (
-              <SelectItem key={major} value={major} className={itemClass}>
-                {major}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        ))}
-        <SelectSeparator className="my-1.5 bg-[#F2F4F6]" />
-        <SelectItem value="기타" className={itemClass}>기타</SelectItem>
-      </SelectContent>
-    </Select>
+    <div ref={rootRef} className="relative">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B95A1]" />
+        <input
+          type="text"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-autocomplete="list"
+          value={isOpen ? query : value}
+          placeholder={value || "학과를 검색하거나 선택해주세요"}
+          onFocus={() => {
+            setIsOpen(true);
+            setActive(0);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+            setActive(0);
+          }}
+          onKeyDown={onKeyDown}
+          className="h-12 min-h-[48px] w-full rounded-xl border border-transparent bg-[#F2F4F6] pl-10 pr-10 text-sm sm:text-base text-[#191F28] placeholder:text-[#8B95A1] transition-colors duration-200 focus:border-[#3182F6] focus:bg-white focus:outline-none"
+        />
+        <ChevronDown
+          className={cn(
+            "pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B95A1] transition-transform",
+            isOpen && "rotate-180"
+          )}
+        />
+      </div>
+      {isOpen && (
+        <ul
+          ref={listRef}
+          role="listbox"
+          className="absolute z-50 mt-1.5 max-h-[320px] w-full overflow-y-auto rounded-2xl border border-[#E8EBED] bg-white p-1.5 shadow-xl"
+        >
+          {results.length === 0 ? (
+            <li className="px-3 py-2.5 text-sm text-[#8B95A1]">
+              검색 결과가 없어요. 목록에 없다면 &quot;{OTHER}&quot;를 골라 주세요.
+            </li>
+          ) : (
+            results.map((o, i) => (
+              <li
+                key={o.major}
+                data-index={i}
+                role="option"
+                aria-selected={o.major === value}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => choose(o.major)}
+                onMouseEnter={() => setActive(i)}
+                className={cn(
+                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+                  i === active && "bg-[#EBF3FF]",
+                  o.major === value && "text-[#3182F6]"
+                )}
+              >
+                <span>{o.major}</span>
+                {o.college && (
+                  <span className="shrink-0 text-xs font-normal text-[#8B95A1]">
+                    {o.college} ({o.campus})
+                  </span>
+                )}
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
   );
 };

@@ -14,6 +14,8 @@ export interface Question {
   required: boolean;
   max_len: number | null;
   position: number;
+  // 문항 역할(name, phone, email, track, study_intent, study_detail). 역할이 없는 문항은 null.
+  key?: string | null;
   // select, checklist 문항의 선택지. 백엔드 응답에 포함되며 없는 문항은 생략된다.
   options?: string[];
 }
