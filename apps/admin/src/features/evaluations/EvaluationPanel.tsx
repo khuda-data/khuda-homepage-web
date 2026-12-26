@@ -99,7 +99,7 @@ const AllScoresTable = ({ criteria, evaluations }: { criteria: Criterion[]; eval
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-xs text-muted-foreground">
-            <th className="py-2 pr-3 text-left font-medium">평가자</th>
+            <th className="whitespace-nowrap py-2 pr-3 text-left font-medium">평가자</th>
             {criteria.map((c) => (
               <th key={c.key} className="px-2 py-2 text-right font-medium" title={c.label}>
                 {c.label}
@@ -111,7 +111,7 @@ const AllScoresTable = ({ criteria, evaluations }: { criteria: Criterion[]; eval
         <tbody>
           {evaluations.map((e) => (
             <tr key={e.evaluator_email} className="border-b border-border/60 last:border-0">
-              <td className="py-2 pr-3">{e.evaluator_name || e.evaluator_email}</td>
+              <td className="whitespace-nowrap py-2 pr-3">{e.evaluator_name || e.evaluator_email}</td>
               {criteria.map((c) => (
                 <td key={c.key} className="px-2 py-2 text-right tabular-nums">
                   {e.scores[c.key] ?? "-"}
@@ -191,80 +191,87 @@ export const EvaluationPanel = ({ applicationId, stage }: Props) => {
 
   return (
     <div className="space-y-4">
-      <Panel>
-        <PanelTitle right={locked ? <LockedBadge /> : mine ? <span className="text-xs text-muted-foreground">평가 완료</span> : null}>
-          내 {STAGE_LABEL[stage]} 평가
-        </PanelTitle>
+      {isSuper ? (
+        // 공식 계정은 집계용이라 점수를 매기지 않는다. (서버도 거절한다)
+        <p className="rounded-xl bg-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          공식 계정은 점수를 매기지 않고 집계만 합니다. 아래에서 운영진 의견과 전체 점수를 확인하세요.
+        </p>
+      ) : (
+        <Panel>
+          <PanelTitle right={locked ? <LockedBadge /> : mine ? <span className="text-xs text-muted-foreground">평가 완료</span> : null}>
+            내 {STAGE_LABEL[stage]} 평가
+          </PanelTitle>
 
-        <div className="space-y-4">
-          {criteria.map((c) => (
-            <div key={c.key}>
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <span className="text-sm font-semibold text-[#333d4b]">{c.label}</span>
-                <span className="text-xs text-muted-foreground">
-                  {c.min}~{c.max}점
-                </span>
+          <div className="space-y-4">
+            {criteria.map((c) => (
+              <div key={c.key}>
+                <div className="mb-1.5 flex items-baseline justify-between">
+                  <span className="text-sm font-semibold text-[#333d4b]">{c.label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {c.min}~{c.max}점
+                  </span>
+                </div>
+                <ScoreInput
+                  criterion={c}
+                  value={scores[c.key]}
+                  disabled={locked}
+                  onChange={(v) => setScores((prev) => ({ ...prev, [c.key]: v }))}
+                />
               </div>
-              <ScoreInput
-                criterion={c}
-                value={scores[c.key]}
-                disabled={locked}
-                onChange={(v) => setScores((prev) => ({ ...prev, [c.key]: v }))}
-              />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        <div className="mt-5 flex items-baseline justify-between rounded-xl bg-muted px-4 py-3">
-          <span className="text-sm text-muted-foreground">합계</span>
-          <span className="text-sm">
-            <b className="text-base tabular-nums">{filled ? total : "-"}</b>
-            <span className="text-muted-foreground"> / {maxTotal}점</span>
-            {filled && maxTotal > 0 && (
-              <span className="ml-2 text-muted-foreground">(100점 환산 {formatScore((total / maxTotal) * 100)})</span>
+          <div className="mt-5 flex items-baseline justify-between rounded-xl bg-muted px-4 py-3">
+            <span className="text-sm text-muted-foreground">합계</span>
+            <span className="text-sm">
+              <b className="text-base tabular-nums">{filled ? total : "-"}</b>
+              <span className="text-muted-foreground"> / {maxTotal}점</span>
+              {filled && maxTotal > 0 && (
+                <span className="ml-2 text-muted-foreground">(100점 환산 {formatScore((total / maxTotal) * 100)})</span>
+              )}
+            </span>
+          </div>
+
+          <div className="mt-5">
+            <label className="text-sm font-semibold text-[#333d4b]" htmlFor={`comment-${stage}`}>
+              코멘트
+            </label>
+            <textarea
+              id={`comment-${stage}`}
+              value={comment}
+              disabled={locked}
+              onChange={(e) => setComment(e.target.value)}
+              rows={4}
+              placeholder={stage === "interview" ? "특이사항과 평가 근거를 적어 주세요" : "평가 근거를 자유롭게 적어 주세요"}
+              className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm leading-relaxed outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/30 disabled:opacity-60"
+            />
+            <SharedHint>
+              코멘트는 다른 운영진에게 이름과 함께 보입니다. 점수는 본인과 최종 관리자만 봅니다.
+            </SharedHint>
+          </div>
+
+          {error && <p className="mt-3 text-sm text-[#f04452]">{error}</p>}
+
+          <div className="mt-4 flex items-center justify-end gap-3">
+            {savedAt && !dirty && <span className="text-xs text-muted-foreground">저장했습니다</span>}
+            {mine?.updated_at && dirty && (
+              <span className="text-xs text-muted-foreground">마지막 저장 {formatDateTime(mine.updated_at)}</span>
             )}
-          </span>
-        </div>
-
-        <div className="mt-5">
-          <label className="text-sm font-semibold text-[#333d4b]" htmlFor={`comment-${stage}`}>
-            코멘트
-          </label>
-          <textarea
-            id={`comment-${stage}`}
-            value={comment}
-            disabled={locked}
-            onChange={(e) => setComment(e.target.value)}
-            rows={4}
-            placeholder={stage === "interview" ? "특이사항과 평가 근거를 적어 주세요" : "평가 근거를 자유롭게 적어 주세요"}
-            className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm leading-relaxed outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/30 disabled:opacity-60"
-          />
-          <SharedHint>
-            코멘트는 다른 운영진에게 이름과 함께 보입니다. 점수는 본인과 최종 관리자만 봅니다.
-          </SharedHint>
-        </div>
-
-        {error && <p className="mt-3 text-sm text-[#f04452]">{error}</p>}
-
-        <div className="mt-4 flex items-center justify-end gap-3">
-          {savedAt && !dirty && <span className="text-xs text-muted-foreground">저장했습니다</span>}
-          {mine?.updated_at && dirty && (
-            <span className="text-xs text-muted-foreground">마지막 저장 {formatDateTime(mine.updated_at)}</span>
+            <Button onClick={handleSave} disabled={locked || !filled || !dirty || save.isPending}>
+              {save.isPending ? "저장 중..." : mine ? "수정 저장" : "평가 저장"}
+            </Button>
+          </div>
+          {locked && (
+            <p className="mt-2 text-right text-xs text-muted-foreground">
+              최종 관리자가 {STAGE_LABEL[stage]} 채점을 마감해 수정할 수 없습니다.
+            </p>
           )}
-          <Button onClick={handleSave} disabled={locked || !filled || !dirty || save.isPending}>
-            {save.isPending ? "저장 중..." : mine ? "수정 저장" : "평가 저장"}
-          </Button>
-        </div>
-        {locked && (
-          <p className="mt-2 text-right text-xs text-muted-foreground">
-            최종 관리자가 {STAGE_LABEL[stage]} 채점을 마감해 수정할 수 없습니다.
-          </p>
-        )}
-      </Panel>
+        </Panel>
+      )}
 
       <Panel>
         <PanelTitle right={<span className="text-xs text-muted-foreground">{others.length}명</span>}>
-          다른 운영진 의견
+          {isSuper ? "운영진 의견" : "다른 운영진 의견"}
         </PanelTitle>
         {others.length === 0 ? (
           <p className="text-sm text-muted-foreground">아직 남긴 의견이 없습니다.</p>
