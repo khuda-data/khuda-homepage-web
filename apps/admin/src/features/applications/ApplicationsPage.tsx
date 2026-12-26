@@ -27,6 +27,7 @@ import { useApplications } from "./api";
 import { exportApplicationsXlsx } from "./xlsx";
 import { ApplicationTypeBadge } from "./ApplicationTypeBadge";
 import { useEvaluationConfig, useMyEvaluations } from "@/features/evaluations/api";
+import { useAuth } from "@/auth/AuthContext";
 
 type TypeFilter = "all" | ApplicationType;
 type TrackFilter = "all" | (typeof APPLICATION_TRACKS)[number];
@@ -55,6 +56,10 @@ export const ApplicationsPage = () => {
   const navigate = useNavigate();
   const { data, isLoading, isFetching, refetch } = useApplications();
   const { data: evalConfig } = useEvaluationConfig();
+  // 공식 계정은 점수를 매기지 않으므로 "내 평가" 열과 필터를 숨긴다.
+  const { isSuper } = useAuth();
+  const showMyEval = !isSuper;
+  const columnCount = showMyEval ? 7 : 6;
   const { data: myEvaluations, refetch: refetchMine } = useMyEvaluations();
   const evaluatedTypes = evalConfig?.evaluated_applicant_types ?? ["yb"];
   const isTarget = (app: Application) => evaluatedTypes.includes(app.applicationType);
@@ -190,16 +195,18 @@ export const ApplicationsPage = () => {
             </SelectContent>
           </Select>
 
-          <Select value={myEvalFilter} onValueChange={(v) => setMyEvalFilter(v as MyEvalFilter)}>
-            <SelectTrigger className="flex-1 sm:w-32 sm:flex-none">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">내 평가 전체</SelectItem>
-              <SelectItem value="pending">서류 평가 대기</SelectItem>
-              <SelectItem value="done">서류 평가 완료</SelectItem>
-            </SelectContent>
-          </Select>
+          {showMyEval && (
+            <Select value={myEvalFilter} onValueChange={(v) => setMyEvalFilter(v as MyEvalFilter)}>
+              <SelectTrigger className="flex-1 sm:w-32 sm:flex-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">내 평가 전체</SelectItem>
+                <SelectItem value="pending">서류 평가 대기</SelectItem>
+                <SelectItem value="done">서류 평가 완료</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
 
           <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
             <SelectTrigger className="flex-1 sm:w-28 sm:flex-none">
@@ -236,7 +243,7 @@ export const ApplicationsPage = () => {
             <TableRow className="hover:bg-transparent">
               <TableHead>이름</TableHead>
               <TableHead>지원유형</TableHead>
-              <TableHead>내 평가</TableHead>
+              {showMyEval && <TableHead>내 평가</TableHead>}
               <TableHead className="hidden md:table-cell">트랙</TableHead>
               <TableHead className="hidden md:table-cell">연락처</TableHead>
               <TableHead className="hidden lg:table-cell">이메일</TableHead>
@@ -253,7 +260,7 @@ export const ApplicationsPage = () => {
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i} className="hover:bg-transparent">
-                  {Array.from({ length: 7 }).map((__, j) => (
+                  {Array.from({ length: columnCount }).map((__, j) => (
                     <TableCell key={j}>
                       <Skeleton className="h-4 w-20" />
                     </TableCell>
@@ -262,7 +269,7 @@ export const ApplicationsPage = () => {
               ))
             ) : filtered.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={7} className="py-16 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={columnCount} className="py-16 text-center text-sm text-muted-foreground">
                   조건에 맞는 지원서가 없습니다.
                 </TableCell>
               </TableRow>
@@ -277,19 +284,21 @@ export const ApplicationsPage = () => {
                   <TableCell>
                     <ApplicationTypeBadge type={app.applicationType} />
                   </TableCell>
-                  <TableCell>
-                    {isTarget(app) ? (
-                      <div className="flex flex-wrap gap-1">
-                        <StatusChip
-                          done={Boolean(myStages(app)?.has("document"))}
-                          label={myStages(app)?.has("document") ? "서류 완료" : "서류 대기"}
-                        />
-                        {myStages(app)?.has("interview") && <StatusChip done label="면접 완료" />}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">-</span>
-                    )}
-                  </TableCell>
+                  {showMyEval && (
+                    <TableCell>
+                      {isTarget(app) ? (
+                        <div className="flex flex-wrap gap-1">
+                          <StatusChip
+                            done={Boolean(myStages(app)?.has("document"))}
+                            label={myStages(app)?.has("document") ? "서류 완료" : "서류 대기"}
+                          />
+                          {myStages(app)?.has("interview") && <StatusChip done label="면접 완료" />}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell className="hidden md:table-cell">{normalizeTrack(app.track)}</TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">
                     {app.phone}
