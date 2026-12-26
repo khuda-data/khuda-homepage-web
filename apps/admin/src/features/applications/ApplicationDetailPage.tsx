@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
-import { Mail, Pencil, Phone, Plus, X } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { ClipboardList, Mail, Pencil, Phone, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,20 +10,15 @@ import type { AnswerItem } from "@/types/application";
 import { normalizeTrack } from "@/types/application";
 import { useApplication, useUpdateApplication } from "./api";
 import { ApplicationTypeBadge } from "./ApplicationTypeBadge";
+import { PYTHON_LEVELS, parseInterviewTime } from "./answerFormat";
+import { useEvaluationConfig } from "@/features/evaluations/api";
+import { EvaluationPanel } from "@/features/evaluations/EvaluationPanel";
+import { InterviewQuestions } from "@/features/evaluations/InterviewQuestions";
 
 // 운영진이 볼 필요 없는 문항은 숨긴다(개인정보 동의, 사전 확인 체크리스트).
 const HIDDEN_FIELD_TYPES = new Set(["consent", "checklist"]);
 const INTERVIEW_DATE = "interview_date";
 const INTERVIEW_TIME = "interview_time";
-
-// 파이썬 활용 단계: 저장 값(숫자)을 운영진이 이해할 수 있는 라벨로 보여준다.
-const PYTHON_LEVELS: Record<string, string> = {
-  "1": "기본 문법",
-  "2": "기본 프로그래밍",
-  "3": "데이터 분석",
-  "4": "모델 학습",
-  "5": "프로젝트 수행",
-};
 
 // 문항은 서버가 붙여 주는 역할(key)로 찾는다. 문구를 고쳐도 영향이 없다.
 const byKey = (key: string) => (a: AnswerItem) => a.key === key;
@@ -58,22 +53,6 @@ function FieldValue({ answer }: { answer: AnswerItem }) {
     // 평범한 문자열
   }
   return <span className="whitespace-pre-wrap">{value}</span>;
-}
-
-function parseInterviewTime(value: string): Record<string, string[]> {
-  try {
-    const parsed = JSON.parse(value || "{}");
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const result: Record<string, string[]> = {};
-      for (const [date, times] of Object.entries(parsed)) {
-        result[date] = Array.isArray(times) ? times.map(String) : [];
-      }
-      return result;
-    }
-  } catch {
-    // 무시
-  }
-  return {};
 }
 
 function parseStringArray(value: string): string[] {
@@ -123,6 +102,7 @@ export const ApplicationDetailPage = () => {
   const { id = "" } = useParams();
   const { data: application, isLoading, isError } = useApplication(id);
   const update = useUpdateApplication(id);
+  const { data: evalConfig } = useEvaluationConfig();
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -261,9 +241,17 @@ export const ApplicationDetailPage = () => {
   }
 
   const draftVal = (a: AnswerItem) => draft[String(a.questionId)] ?? "";
+  // 채점 대상(YB)이면 오른쪽에 서류 평가와 면접 질문을 둔다.
+  const evaluable = Boolean(evalConfig?.evaluated_applicant_types.includes(application.applicationType));
 
   return (
-    <div className="animate-fade-up space-y-4">
+    <div
+      className={cn(
+        "animate-fade-up",
+        evaluable && "grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:items-start"
+      )}
+    >
+    <div className="min-w-0 space-y-4">
       {/* 프로필 헤더 */}
       <Card className="hover:shadow-sm">
         {isEditing ? (
@@ -528,6 +516,20 @@ export const ApplicationDetailPage = () => {
           )}
         </Card>
       )}
+    </div>
+
+    {evaluable && (
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pb-4">
+        <Button asChild variant="outline" className="w-full">
+          <Link to={`/applications/${id}/interview`}>
+            <ClipboardList className="size-4" />
+            면접 페이지 열기
+          </Link>
+        </Button>
+        <EvaluationPanel applicationId={id} stage="document" />
+        <InterviewQuestions applicationId={id} />
+      </aside>
+    )}
     </div>
   );
 };

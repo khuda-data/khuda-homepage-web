@@ -66,3 +66,6 @@ export const apiPost = <T>(path: string, json: unknown) =>
   request<T>(path, { method: "POST", body: JSON.stringify(json) });
 export const apiPatch = <T>(path: string, json: unknown) =>
   request<T>(path, { method: "PATCH", body: JSON.stringify(json) });
+export const apiPut = <T>(path: string, json: unknown) =>
+  request<T>(path, { method: "PUT", body: JSON.stringify(json) });
+export const apiDelete = <T>(path: string) => request<T>(path, { method: "DELETE" });

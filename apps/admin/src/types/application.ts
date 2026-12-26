@@ -63,6 +63,9 @@ const TRACK_ID_TO_LABEL: Record<string, string> = {
   fin: "금융",
 };
 
+// 트랙 ID와 표시 이름 목록. 종합 순위의 트랙 필터처럼 ID로 서버에 물어볼 때 쓴다.
+export const TRACK_OPTIONS = Object.entries(TRACK_ID_TO_LABEL).map(([id, label]) => ({ id, label }));
+
 // 저장된 트랙 값을 화면 표시용 제목으로 변환한다.
 // 트랙 ID는 매핑된 제목으로 바꾸고, 매핑에 정의되지 않은 값은 그대로 반환한다.
 export function normalizeTrack(track: string | null | undefined): string {

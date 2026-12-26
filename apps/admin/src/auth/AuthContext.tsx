@@ -4,11 +4,15 @@ import { apiPost, clearToken, setToken, setUnauthorizedHandler } from "@/lib/api
 interface AdminUser {
   email: string;
   name: string | null;
+  // admin(운영진) 또는 super(최종 관리자). 예전에 저장된 값에는 없을 수 있다.
+  role?: string;
 }
 
 interface AuthContextValue {
   user: AdminUser | null;
   isAuthenticated: boolean;
+  // 최종 관리자(KHUDA 공식 계정)인지. 종합 순위, 채점 마감, 합격 처리에 쓴다.
+  isSuper: boolean;
   isLoading: boolean;
   loginWithGoogle: (idToken: string) => Promise<void>;
   logout: () => void;
@@ -18,7 +22,7 @@ const USER_KEY = "khuda-admin-user";
 
 interface LoginResponse {
   access_token: string;
-  admin: { email: string; name: string | null };
+  admin: { email: string; name: string | null; role?: string };
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -48,13 +52,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const loginWithGoogle = async (idToken: string) => {
     const data = await apiPost<LoginResponse>("/api/admin/auth/google", { id_token: idToken });
     setToken(data.access_token);
-    const nextUser = { email: data.admin.email, name: data.admin.name };
+    const nextUser = { email: data.admin.email, name: data.admin.name, role: data.admin.role ?? "admin" };
     setUser(nextUser);
     localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isSuper: user?.role === "super", isLoading, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );
