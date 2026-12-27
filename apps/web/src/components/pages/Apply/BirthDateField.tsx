@@ -14,13 +14,13 @@ interface BirthDateFieldProps {
 //     · 가장 어린 쪽: CURRENT_YEAR - 19 (만 19세)
 //     · 가장 많은 쪽: CURRENT_YEAR - 34 (만 34세)
 //   - 새 기수 모집 때는 CURRENT_YEAR만 해당 연도로 갱신하면 범위가 자동으로 맞춰진다.
-const CURRENT_YEAR = 2026;
+const CURRENT_YEAR = 2027; // 11기 활동 연도(모집은 2026년 12월 말이지만 활동은 2027년)
 const YOUNGEST_BIRTH_YEAR = CURRENT_YEAR - 19; // 만 19세
 const OLDEST_BIRTH_YEAR = CURRENT_YEAR - 34; // 만 34세
 const YEARS = Array.from(
   { length: YOUNGEST_BIRTH_YEAR - OLDEST_BIRTH_YEAR + 1 },
   (_, i) => String(YOUNGEST_BIRTH_YEAR - i),
-); // 2007 ~ 1992
+); // 2008 ~ 1993
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
