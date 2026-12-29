@@ -6,6 +6,7 @@ import { APPLICATION_FORM_CONFIG } from "@/lib/constants";
 import { ApplicationHeader } from "@/components/pages/Apply/ApplicationHeader";
 import { ApplicationGuide } from "@/components/pages/Apply/ApplicationGuide";
 import { NoticeCard } from "@/components/pages/Apply/NoticeCard";
+import { TargetCard } from "@/components/pages/Apply/TargetCard";
 import { ScheduleCard } from "@/components/pages/Apply/ScheduleCard";
 import { ApplicationTypeSelector } from "@/components/pages/Apply/ApplicationTypeSelector";
 import { SubmissionSuccess } from "@/components/pages/Apply/SubmissionSuccess";
@@ -167,6 +168,8 @@ const Apply = () => {
           <ApplicationGuide />
 
           <ScheduleCard />
+
+          <TargetCard />
 
           <NoticeCard />
 
