@@ -14,27 +14,17 @@ import {
   EXTERNAL_LINK_PROPS,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { parseKoreanDate } from "@/lib/date-utils";
 
 const ApplicationCTA = () => {
   const { ref, isVisible } = useScrollAnimation({ threshold: SCROLL_ANIMATION_CONFIG.threshold });
 
-  // 모집 기간 확인
+  // 모집 기간 확인. 날짜만 비교하면 시작일 0시부터 "지원이 시작됐어요"가 떠 버리므로,
+  // 지원 페이지(app/apply/page.tsx)와 같은 기준인 시작·마감 시각(startISO, deadlineISO)으로 판단한다.
   const isApplicationPeriod = useMemo(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    const startDate = parseKoreanDate(RECRUITMENT_SCHEDULE.application.start);
-    const endDate = parseKoreanDate(RECRUITMENT_SCHEDULE.application.end);
-
-    if (!startDate || !endDate) {
-      return false;
-    }
-
-    const normalizedStartDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
-    const normalizedEndDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
-
-    return today >= normalizedStartDate && today <= normalizedEndDate;
+    const now = Date.now();
+    const start = new Date(RECRUITMENT_SCHEDULE.application.startISO).getTime();
+    const end = new Date(RECRUITMENT_SCHEDULE.application.deadlineISO).getTime();
+    return now >= start && now <= end;
   }, []);
 
   // 모집 시작 전에는 확정된 일정을 안내하고, 서류 마감 뒤에는 다음 모집 시기만 안내한다.
