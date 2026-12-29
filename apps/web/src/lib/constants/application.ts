@@ -157,11 +157,26 @@ export const APPLICATION_FORM_CONFIG = {
 
   sections: {
     schedule: "모집 일정",
+    target: "모집 대상",
     faq: "자주 묻는 질문",
     privacy: "개인정보 수집 동의",
     basicInfo: "기본 정보",
     applicationType: "지원 유형",
     interviewSchedule: "면접 가능 일정",
+  },
+
+  // 지원 페이지 "모집 대상" 카드의 지원 자격. 기수마다 일정·요일·시간을 확인해 고친다.
+  eligibility: {
+    common: ["경희대학교 학부생 (전공 및 휴학 여부 무관)"],
+    yb: [
+      "겨울 방학 중 매주 (수) 14:00–17:00 KHUDA 방학 세션에 참여할 수 있는 자",
+      `${KHUDA_GENERATION}기 활동 일정(방학 세션 · 정규 트랙 · 정기 학술제)에 모두 참여할 수 있는 자`,
+      "기초 수준의 파이썬 코드를 이해할 수 있는 자",
+    ],
+    ob: [
+      "겨울 방학 중 매주 (수) 13:00–14:00 OB 전용 세미나에 참여할 수 있는 자 혹은 방학 중 스터디 운영",
+      "정기 학술제 필참 (리더 적극 권장)",
+    ],
   },
 
   applicationTypes: {

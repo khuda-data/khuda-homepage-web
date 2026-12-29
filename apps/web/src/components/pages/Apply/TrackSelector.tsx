@@ -102,6 +102,11 @@ export const TrackSelector = ({ question, answer, applicationType, onAnswerChang
               </SelectContent>
             </Select>
           ) : null}
+          {(isYB || isOB) && (
+            <p className="text-[13px] leading-relaxed text-[#6B7684]">
+              *Efficient AI 트랙의 경우 LLM에 대한 기본적인 이해가 있으신 분들께 권장합니다.
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>

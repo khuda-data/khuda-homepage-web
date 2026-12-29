@@ -93,13 +93,14 @@ export const RECRUITMENT_SCHEDULE = {
     start: "2026년 12월 30일 (수)",
     end: "2027년 1월 3일 (일)",
     deadline: "2027년 1월 3일 23:59",
-    startISO: "2026-12-30T00:00:00+09:00",
+    // 11기는 12월 30일 자정이 아니라 오후 5시에 접수를 연다.
+    startISO: "2026-12-30T17:00:00+09:00",
     deadlineISO: "2027-01-03T23:59:59+09:00",
     short: "12.30~1.3",
     compact: "12.30 (수) ~ 1.3 (일)",
-    // 비모집 기간 안내 문구에 쓰는 형식: "11기 모집은 12월 30일(수) ~ 1월 3일(일)에 진행돼요!"
-    announce: "12월 30일(수) ~ 1월 3일(일)",
-    full: "2026년 12월 30일 (수) ~ 2027년 1월 3일 (일) 23:59",
+    // 비모집 기간 안내 문구에 쓰는 형식: "11기 모집은 12월 30일(수) 17:00 ~ 1월 3일(일)에 진행돼요!"
+    announce: "12월 30일(수) 17:00 ~ 1월 3일(일)",
+    full: "2026년 12월 30일 (수) 17:00 ~ 2027년 1월 3일 (일) 23:59",
     dateRange: (start: string, end: string) => `${start} ~ ${end}`,
     deadlineWithLabel: (label: string, deadline: string) => `${label} ${deadline}`,
   },
@@ -131,11 +132,11 @@ export const RECRUITMENT_SCHEDULE = {
 
 // 상단 모집 배너. 카운트다운 기준은 RECRUITMENT_SCHEDULE.application.deadlineISO(서류 마감).
 // showFromISO: 배너를 띄우기 시작하는 시점. 서류 모집 시작일에 맞춘다.
-// (11기 모집 시작일은 2026년 12월 30일. 다음 기수에는 그 기수 모집 시작일로 갱신한다.)
+// (11기 모집 시작은 2026년 12월 30일 17:00. 다음 기수에는 그 기수 모집 시작 시각으로 갱신한다.)
 export const RECRUITMENT_BANNER = {
   message: `KHUDA ${KHUDA_GENERATION}기 모집중 🔥`,
   ctaLabel: "지원하러 가기",
-  showFromISO: "2026-12-30T00:00:00+09:00",
+  showFromISO: "2026-12-30T17:00:00+09:00",
 };
 
 export const RECRUITMENT_STYLES = {
